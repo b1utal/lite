@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+ 
+  <!-- ========================================== -->
+  <!-- PASS 1 : WINDOWS PE (Installation) -->
+  <!-- ========================================== -->
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <UserData>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+    </component>
+    
+    <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <SetupUILanguage>
+        <UILanguage>fr-FR</UILanguage>
+      </SetupUILanguage>
+      <InputLocale>fr-FR</InputLocale>
+      <SystemLocale>fr-FR</SystemLocale>
+      <UILanguage>fr-FR</UILanguage>
+      <UserLocale>fr-FR</UserLocale>
+    </component>
+  </settings>
+
+  <!-- ========================================== -->
+  <!-- PASS 2 : SPECIALIZE (Configuration système) -->
+  <!-- ========================================== -->
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <ComputerName>*</ComputerName>
+      <TimeZone>Romance Standard Time</TimeZone>
+    </component>
+  </settings>
+
+  <!-- ========================================== -->
+  <!-- PASS 3 : OOBE SYSTEM (Première configuration) -->
+  <!-- ========================================== -->
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      
+      <!-- Configuration OOBE -->
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <NetworkLocation>Work</NetworkLocation>
+        <ProtectYourPC>3</ProtectYourPC>
+        <SkipMachineOOBE>true</SkipMachineOOBE>
+        <SkipUserOOBE>true</SkipUserOOBE>
+      </OOBE>
+
+      <TimeZone>Romance Standard Time</TimeZone>
+
+      <!-- Comptes utilisateurs -->
+      <UserAccounts>
+        <LocalAccounts>
+          
+          <LocalAccount wcm:action="add">
+            <Name>Admin1</Name>
+            <DisplayName>Administrateur 1</DisplayName>
+            <Group>Administrators</Group>
+            <Password>
+              <Value>P@ssw0rdAdmin1!</Value>
+              <PlainText>true</PlainText>
+            </Password>
+          </LocalAccount>
+
+          <LocalAccount wcm:action="add">
+            <Name>User1</Name>
+            <DisplayName>Utilisateur Standard</DisplayName>
+            <Password>
+              <Value>P@ssw0rdUser1!</Value>
+              <PlainText>true</PlainText>
+            </Password>
+          </LocalAccount>
+
+        </LocalAccounts>
+      </UserAccounts>
+
+      <!-- Désactiver l'auto-logon -->
+      <AutoLogon>
+        <Enabled>false</Enabled>
+      </AutoLogon>
+
+      <!-- Commandes au premier démarrage -->
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <CommandLine>powershell.exe -ExecutionPolicy Bypass -Command "Register-ScheduledTask -TaskName 'DebloadSetup' -Trigger (New-ScheduledTaskTrigger -AtStartup) -Action (New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c C:\Windows\Setup\Scripts\debload.bat') -User 'SYSTEM' -RunLevel Highest -Force; Start-ScheduledTask -TaskName 'DebloadSetup'"</CommandLine>
+          <Description>Run debload with admin rights</Description>
+        </SynchronousCommand>
+      </FirstLogonCommands>
+    
+    </component>
+  </settings>
+
+</unattend>
